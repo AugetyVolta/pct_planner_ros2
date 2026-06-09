@@ -1,0 +1,80 @@
+Panels:
+  - Class: rviz_common/Displays
+    Name: Displays
+  - Class: rviz_common/Tool Properties
+    Name: Tool Properties
+  - Class: rviz_common/Views
+    Name: Views
+Visualization Manager:
+  Class: ""
+  Displays:
+    - Class: rviz_default_plugins/Grid
+      Name: Grid
+      Enabled: true
+      Plane: XY
+      Plane Cell Count: 80
+      Cell Size: 1
+      Color: 160; 160; 164
+      Alpha: 0.45
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Raw PCD
+      Enabled: true
+      Topic:
+        Value: /global_points
+      Style: Points
+      Size (Pixels): 2
+      Color Transformer: AxisColor
+      Axis: Z
+      Alpha: 0.3
+      Queue Size: 10
+    - Class: rviz_default_plugins/PointCloud2
+      Name: Tomogram
+      Enabled: true
+      Topic:
+        Value: /tomogram
+      Style: Boxes
+      Size (Pixels): 3
+      Size (m): 0.1
+      Color Transformer: Intensity
+      Invert Rainbow: true
+      Min Intensity: -20
+      Max Intensity: 60
+      Queue Size: 10
+    - Class: rviz_default_plugins/Path
+      Name: PCT Path
+      Enabled: true
+      Topic:
+        Value: /pct_path
+      Color: 245; 121; 0
+      Line Style: Billboards
+      Line Width: 0.3
+      Pose Style: None
+    - Class: rviz_default_plugins/InteractiveMarkers
+      Name: PCT Start Goal 6DOF
+      Enabled: true
+      Update Topic: /basic_controls/update
+  Enabled: true
+  Global Options:
+    Fixed Frame: map
+    Background Color: 28; 30; 34
+    Frame Rate: 30
+  Tools:
+    - Class: rviz_default_plugins/Interact
+    - Class: rviz_default_plugins/MoveCamera
+    - Class: rviz_default_plugins/Select
+    - Class: rviz_default_plugins/FocusCamera
+    - Class: rviz_default_plugins/Measure
+  Views:
+    Current:
+      Class: rviz_default_plugins/Orbit
+      Distance: 65
+      Focal Point:
+        X: 2.5
+        Y: -5
+        Z: 5
+      Pitch: 0.55
+      Yaw: 0.75
+      Name: Current View
+Window Geometry:
+  Width: 1500
+  Height: 950

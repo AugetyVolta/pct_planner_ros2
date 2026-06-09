@@ -1,0 +1,34 @@
+# ROS 2 / colcon generated files
+build/
+install/
+log/
+
+# Python generated files
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# Runtime logs
+*.log
+offline_ele_planner_path.log
+
+# Generated maps and large point-cloud data
+PCT_planner/rsc/tomogram/*.pickle
+!PCT_planner/rsc/tomogram/tomogram.txt
+PCT_planner/rsc/pcd/*.pcd
+*.bag
+*.db3
+*.mcap
+
+# PCT C++ / pybind build outputs
+PCT_planner/planner/lib/build/
+PCT_planner/planner/lib/*.so
+PCT_planner/planner/lib/*.cpython-*.so
+PCT_planner/planner/lib/3rdparty/**/build/
+PCT_planner/planner/lib/3rdparty/**/install/
+
+# Editor / OS files
+.vscode/
+.idea/
+*.swp
+.DS_Store
