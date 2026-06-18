@@ -3,7 +3,7 @@
   <name>pct_planner_ros2</name>
   <version>0.1.0</version>
   <description>ROS 2 adapter nodes for the PCT planner core.</description>
-  <maintainer email="orin@localhost">orin</maintainer>
+  <maintainer email="orin@example.com">orin</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_python</buildtool_depend>
@@ -12,9 +12,12 @@
   <exec_depend>interactive_markers</exec_depend>
   <exec_depend>nav_msgs</exec_depend>
   <exec_depend>rclpy</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-numpy</exec_depend>
   <exec_depend>sensor_msgs</exec_depend>
   <exec_depend>sensor_msgs_py</exec_depend>
   <exec_depend>std_msgs</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
   <exec_depend>visualization_msgs</exec_depend>
   <exec_depend>launch</exec_depend>
   <exec_depend>launch_ros</exec_depend>

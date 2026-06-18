@@ -2,7 +2,7 @@ import os
 
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, SetEnvironmentVariable
-from launch.substitutions import LaunchConfiguration, PathJoinSubstitution
+from launch.substitutions import EnvironmentVariable, LaunchConfiguration, PathJoinSubstitution
 from launch_ros.actions import Node
 from launch_ros.parameter_descriptions import ParameterValue
 from launch_ros.substitutions import FindPackageShare
@@ -11,6 +11,7 @@ from launch_ros.substitutions import FindPackageShare
 def generate_launch_description():
     pkg_share = FindPackageShare("pct_planner_ros2")
     config_file = PathJoinSubstitution([pkg_share, "config", "pct_planner.yaml"])
+    default_pct_root = PathJoinSubstitution([EnvironmentVariable("PCT_ROS2_WS", default_value="/home/orin/workspace/pct_planner_ros2_ws"), "PCT_planner"])
 
     pct_root = LaunchConfiguration("pct_root")
     venv_site = LaunchConfiguration("venv_site")
@@ -40,17 +41,27 @@ def generate_launch_description():
 
     return LaunchDescription(
         [
-            DeclareLaunchArgument("pct_root", default_value="/mnt/nvme/workspace/pct_planner_ros2_ws/PCT_planner"),
+            DeclareLaunchArgument("pct_root", default_value=default_pct_root),
             DeclareLaunchArgument("venv_site", default_value="/home/orin/venv/m20_nav_cupy/lib/python3.10/site-packages"),
             DeclareLaunchArgument("tomogram_file", default_value="m20_3d_map"),
             DeclareLaunchArgument("frame_id", default_value="map"),
             DeclareLaunchArgument("start_source", default_value="fixed"),
-            DeclareLaunchArgument("odom_topic", default_value="/odom"),
+            DeclareLaunchArgument("odom_topic", default_value="/odom_body"),
+            DeclareLaunchArgument("global_frame", default_value="map"),
+            DeclareLaunchArgument("robot_frame", default_value="base_link"),
             DeclareLaunchArgument("use_interactive_markers", default_value="true"),
             DeclareLaunchArgument("a_star_cost_threshold", default_value="45.0"),
             DeclareLaunchArgument("safe_cost_margin", default_value="15.0"),
             DeclareLaunchArgument("step_cost_weight", default_value="1.0"),
+            DeclareLaunchArgument("max_heading_rate", default_value="1.2"),
             DeclareLaunchArgument("layer_match_height_tolerance", default_value="1.2"),
+            DeclareLaunchArgument("global_path_perception_enabled", default_value="false"),
+            DeclareLaunchArgument("global_path_perception_scan_topic", default_value="/scan"),
+            DeclareLaunchArgument("global_path_perception_width", default_value="4.0"),
+            DeclareLaunchArgument("global_path_perception_height", default_value="4.0"),
+            DeclareLaunchArgument("global_path_perception_inflation_radius", default_value="0.60"),
+            DeclareLaunchArgument("global_path_perception_cost_scaling_factor", default_value="5.0"),
+            DeclareLaunchArgument("global_path_perception_persistence", default_value="1.0"),
             SetEnvironmentVariable("PCT_PLANNER_ROOT", pct_root),
             SetEnvironmentVariable("PYTHONPATH", python_paths),
             SetEnvironmentVariable("LD_LIBRARY_PATH", library_paths),
@@ -67,6 +78,8 @@ def generate_launch_description():
                         "frame_id": LaunchConfiguration("frame_id"),
                         "start_source": LaunchConfiguration("start_source"),
                         "odom_topic": LaunchConfiguration("odom_topic"),
+                        "global_frame": LaunchConfiguration("global_frame"),
+                        "robot_frame": LaunchConfiguration("robot_frame"),
                         "a_star_cost_threshold": ParameterValue(
                             LaunchConfiguration("a_star_cost_threshold"),
                             value_type=float,
@@ -79,8 +92,37 @@ def generate_launch_description():
                             LaunchConfiguration("step_cost_weight"),
                             value_type=float,
                         ),
+                        "max_heading_rate": ParameterValue(
+                            LaunchConfiguration("max_heading_rate"),
+                            value_type=float,
+                        ),
                         "layer_match_height_tolerance": ParameterValue(
                             LaunchConfiguration("layer_match_height_tolerance"),
+                            value_type=float,
+                        ),
+                        "global_path_perception_enabled": ParameterValue(
+                            LaunchConfiguration("global_path_perception_enabled"),
+                            value_type=bool,
+                        ),
+                        "global_path_perception_scan_topic": LaunchConfiguration("global_path_perception_scan_topic"),
+                        "global_path_perception_width": ParameterValue(
+                            LaunchConfiguration("global_path_perception_width"),
+                            value_type=float,
+                        ),
+                        "global_path_perception_height": ParameterValue(
+                            LaunchConfiguration("global_path_perception_height"),
+                            value_type=float,
+                        ),
+                        "global_path_perception_inflation_radius": ParameterValue(
+                            LaunchConfiguration("global_path_perception_inflation_radius"),
+                            value_type=float,
+                        ),
+                        "global_path_perception_cost_scaling_factor": ParameterValue(
+                            LaunchConfiguration("global_path_perception_cost_scaling_factor"),
+                            value_type=float,
+                        ),
+                        "global_path_perception_persistence": ParameterValue(
+                            LaunchConfiguration("global_path_perception_persistence"),
                             value_type=float,
                         ),
                         "use_interactive_markers": ParameterValue(

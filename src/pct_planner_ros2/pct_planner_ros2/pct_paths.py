@@ -2,9 +2,11 @@ import os
 import sys
 from pathlib import Path
 
+try:
+    from ament_index_python.packages import get_package_share_directory
+except Exception:  # pragma: no cover - usable from source before ROS env is sourced.
+    get_package_share_directory = None
 
-DEFAULT_WS_ROOT = Path(os.environ.get("PCT_ROS2_WS", "/mnt/nvme/workspace/pct_planner_ros2_ws"))
-DEFAULT_PCT_ROOT = DEFAULT_WS_ROOT / "PCT_planner"
 DEFAULT_VENV = Path(os.environ.get("PCT_VENV", "/home/orin/venv/m20_nav_cupy"))
 
 
@@ -13,7 +15,37 @@ def expand_path(path_value):
 
 
 def default_pct_root():
-    return str(DEFAULT_PCT_ROOT)
+    env_root = os.environ.get("PCT_PLANNER_ROOT")
+    if env_root:
+        return str(expand_path(env_root))
+
+    source_file = Path(__file__).resolve()
+    candidates = [
+        source_file.parents[1] / "PCT_planner",
+    ]
+    if len(source_file.parents) > 3:
+        candidates.append(source_file.parents[3] / "PCT_planner")
+
+    if get_package_share_directory is not None:
+        try:
+            candidates.append(Path(get_package_share_directory("pct_planner_ros2")) / "PCT_planner")
+        except Exception:
+            pass
+
+    ws_root = os.environ.get("PCT_ROS2_WS")
+    if ws_root:
+        ws_path = expand_path(ws_root)
+        candidates.extend(
+            [
+                ws_path / "src/pct_planner_ros2/PCT_planner",
+                ws_path / "PCT_planner",
+            ]
+        )
+
+    for candidate in candidates:
+        if candidate.exists():
+            return str(candidate)
+    return str(candidates[0])
 
 
 def default_venv_site_packages():

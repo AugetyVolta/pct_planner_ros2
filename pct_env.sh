@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-export PCT_ROS2_WS="${PCT_ROS2_WS:-/mnt/nvme/workspace/pct_planner_ros2_ws}"
+export PCT_ROS2_WS="${PCT_ROS2_WS:-/home/orin/workspace/pct_planner_ros2_ws}"
 export PCT_PLANNER_ROOT="${PCT_PLANNER_ROOT:-${PCT_ROS2_WS}/PCT_planner}"
 export PCT_VENV="${PCT_VENV:-/home/orin/venv/m20_nav_cupy}"
 export PCT_VENV_SITE="${PCT_VENV_SITE:-${PCT_VENV}/lib/python3.10/site-packages}"

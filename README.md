@@ -3,13 +3,13 @@
 这个 workspace 是把原始 PCT planner 接到 ROS2 Humble 的调试工程，路径为：
 
 ```bash
-/mnt/nvme/workspace/pct_planner_ros2_ws
+/home/orin/workspace/pct_planner_ros2_ws
 ```
 
 它和 `fast_lio_ws` 分开，不会污染原来的建图定位工程。当前使用的输入点云是：
 
 ```bash
-/home/orin/workspace/fast_lio_ws/maps/fastlio/m20_3d_map.pcd
+/mnt/nvme/workspace/fast_lio_ws/maps/fastlio/m20_3d_map.pcd
 ```
 
 Open3D 和 CuPy 使用这个虚拟环境：
@@ -23,7 +23,7 @@ Open3D 和 CuPy 使用这个虚拟环境：
 加载环境：
 
 ```bash
-cd /mnt/nvme/workspace/pct_planner_ros2_ws
+cd /home/orin/workspace/pct_planner_ros2_ws
 source ./pct_env.sh
 ```
 
@@ -77,7 +77,7 @@ check_env.py             环境检查命令 pct_check_env
 修改 launch、YAML、Python 节点或 README 后，执行：
 
 ```bash
-cd /mnt/nvme/workspace/pct_planner_ros2_ws
+cd /home/orin/workspace/pct_planner_ros2_ws
 source ./pct_env.sh
 colcon build --packages-select pct_planner_ros2
 source ./pct_env.sh
@@ -137,6 +137,59 @@ layer_match_height_tolerance = 1.2
 tomogram_visual_cost_max = 45.0
 ```
 
+
+## 动态全局路径感知
+
+这个仓库现在已经同步了当前导航工程里的动态避障版本。它仍然使用静态 tomogram 做基础可通行性判断，但可以额外从 `/scan` 或点云把机器人附近的动态障碍写进 PCT core 的临时代价层。
+
+机制：
+
+```text
+static_cost      来自离线生成的 tomogram
+perception_cost  来自在线 LaserScan/PointCloud2
+实际查询 cost    max(static_cost, perception_cost)
+```
+
+这层临时代价同时进入 A* 搜索和 DenseElevationMap 优化查询；不会修改离线 tomogram，也不会重新生成 `m20_3d_map.pickle`。
+
+单独 RViz 调试默认关闭动态感知，启用方式：
+
+```bash
+ros2 launch pct_planner_ros2 m20_pct_rviz.launch.py \
+  global_path_perception_enabled:=true \
+  global_path_perception_scan_topic:=/scan
+```
+
+常用参数：
+
+```text
+global_path_perception_width = 4.0
+global_path_perception_height = 4.0
+global_path_perception_inflation_radius = 0.60
+global_path_perception_cost_scaling_factor = 5.0
+global_path_perception_persistence = 1.0
+global_path_perception_min_range = 0.45
+global_path_perception_height_tolerance = 0.75
+```
+
+调参方向：
+
+```text
+width/height        感知窗口大小，调大能更早绕障，但会增加计算量
+inflation_radius    动态障碍膨胀半径，越大绕得越远
+cost_scaling_factor 膨胀代价衰减速度，越大越贴近障碍才高代价
+persistence         动态障碍保留时间，越大越稳定但残留更久
+height_tolerance    点云高度匹配 tomogram 层的容差，上下楼时过小可能匹配不到
+```
+
+改了 C++/pybind core 后必须重新编译：
+
+```bash
+./src/pct_planner_ros2/scripts/build_pct_core.sh
+colcon build --packages-select pct_planner_ros2
+source ./pct_env.sh
+```
+
 ## 重规划机制
 
 planner 会定期检查，但不会无条件一直重新规划。
@@ -153,7 +206,7 @@ position_epsilon: 0.01
 
 ```text
 每 1 秒检查一次。
-只有起点或终点变化超过 0.01m，才重新规划。
+只有起点/终点变化超过 0.01m，或动态感知层变化时，才重新规划。
 ```
 
 `start_source:=fixed` 时，拖动 `start_pos/end_pos` 后重新规划。
@@ -163,7 +216,7 @@ position_epsilon: 0.01
 ```bash
 ros2 launch pct_planner_ros2 m20_pct_rviz.launch.py \
   start_source:=odom \
-  odom_topic:=/odom
+  odom_topic:=/odom_body
 ```
 
 ## Launch 文件
@@ -243,7 +296,7 @@ __pycache__/
 初始化并上传仓库示例：
 
 ```bash
-cd /mnt/nvme/workspace/pct_planner_ros2_ws
+cd /home/orin/workspace/pct_planner_ros2_ws
 git init
 git add README.md .gitignore src/pct_planner_ros2 PCT_planner/LICENSE PCT_planner/NOTICE PCT_planner/README.md PCT_planner/planner PCT_planner/tomography
 git status

@@ -1,8 +1,8 @@
 pct_tomography_node:
   ros__parameters:
-    pct_root: "/mnt/nvme/workspace/pct_planner_ros2_ws/PCT_planner"
+    pct_root: ""
     scene_name: "Building"
-    pcd_file: "/home/orin/workspace/fast_lio_ws/maps/fastlio/m20_3d_map.pcd"
+    pcd_file: "/mnt/nvme/workspace/fast_lio_ws/maps/fastlio/m20_3d_map.pcd"
     output_tomogram_name: "m20_3d_map"
     map_frame: "map"
     publish_visualization: true
